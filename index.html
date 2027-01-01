@@ -328,6 +328,92 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
+
+    /* 피날레 새해 인사 오버레이 */
+    .finale-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .finale-text-card {
+      text-align: center;
+      padding: 22px 28px;
+      border-radius: 24px;
+      background: rgba(7, 10, 20, 0.45);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 35px rgba(251, 191, 36, 0.25);
+    }
+
+    .finale-sub {
+      font-size: clamp(13px, 3.2vw, 16px);
+      font-weight: 700;
+      color: #fde68a;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 10px rgba(245, 158, 11, 0.7);
+      margin-bottom: 6px;
+    }
+
+    .finale-main {
+      font-size: clamp(26px, 7.5vw, 44px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fffbeb 0%, #fde047 45%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(251, 191, 36, 0.55));
+      line-height: 1.2;
+    }
+
+    .finale-cta-btn {
+      margin-top: 16px;
+      pointer-events: auto;
+      border: 1px solid rgba(254, 240, 138, 0.9);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.65);
+      animation: sharePulse 1.4s ease-in-out infinite;
+    }
+
+    .finale-cta-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 공유하기 버튼 강조 펄스 */
+    .action-btn.share-highlight {
+      border-color: #fde047;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.75);
+      animation: sharePulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes sharePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(251, 191, 36, 0.55); }
+      50% { transform: scale(1.07); box-shadow: 0 0 26px rgba(253, 224, 71, 0.95); }
+    }
+
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
@@ -395,6 +481,15 @@
         <button class="action-btn" id="modalCancelBtn" type="button">취소</button>
         <button class="action-btn primary" id="modalSaveBtn" type="button">적용</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 피날레 새해 인사 & 공유 활성화 오버레이 -->
+  <div class="finale-overlay" id="finaleOverlay" aria-live="polite">
+    <div class="finale-text-card">
+      <div class="finale-sub" id="finaleSubText">2027 정미년</div>
+      <div class="finale-main">새해 복 많이 받으세요!</div>
+      <button class="finale-cta-btn" id="finaleShareCtaBtn" type="button">친구에게 공유하기</button>
     </div>
   </div>
 
@@ -942,6 +1037,40 @@
         });
       }
 
+      var finaleHideTimer = null;
+      var finaleOverlay = document.getElementById("finaleOverlay");
+      var finaleSubText = document.getElementById("finaleSubText");
+      var shareBtnEl = document.getElementById("shareBtn");
+
+      function showFinaleGreeting() {
+        if (!finaleOverlay) return;
+        finaleSubText.textContent = "2027 정미년 · " + currentName + " 드림";
+        finaleOverlay.classList.add("show");
+        if (shareBtnEl) shareBtnEl.classList.add("share-highlight");
+        if (finaleHideTimer) clearTimeout(finaleHideTimer);
+        finaleHideTimer = setTimeout(function () {
+          finaleOverlay.classList.remove("show");
+        }, 5200);
+      }
+
+      function doShare() {
+        var shareUrl = "https://wnewnew.github.io/fireworks-2027/?name=" + encodeURIComponent(currentName);
+        var shareText = currentName + "님의 2027 정미년 롯데월드타워 불꽃쇼! 새해 복 많이 받으세요!";
+        if (navigator.share) {
+          navigator.share({
+            title: "2027 정미년 롯데월드타워 불꽃쇼",
+            text: shareText,
+            url: shareUrl
+          }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText + " " + shareUrl)
+            .then(function () { showToast("공유 링크가 복사되었습니다!"); })
+            .catch(function () { showToast("주소를 복사해 공유해보세요."); });
+        } else {
+          showToast("주소를 복사해 공유해보세요.");
+        }
+      }
+
       function triggerFinale() {
         var tiers = [0.22, 0.38, 0.55, 0.72, 0.88];
         tiers.forEach(function (t, idx) {
@@ -956,6 +1085,7 @@
         }, 280);
         setTimeout(function () {
           explodeShell(W * 0.5, H * 0.26, "sheep", currentPalette);
+          showFinaleGreeting();
         }, 620);
       }
 
@@ -1257,23 +1387,8 @@
         triggerFinale();
       });
 
-      document.getElementById("shareBtn").addEventListener("click", function () {
-        var shareUrl = "https://wnewnew.github.io/fireworks-2027/?name=" + encodeURIComponent(currentName);
-        var shareText = currentName + "님의 2027 정미년 롯데월드타워 불꽃쇼!";
-        if (navigator.share) {
-          navigator.share({
-            title: "2027 정미년 롯데월드타워 불꽃쇼",
-            text: shareText,
-            url: shareUrl
-          }).catch(function () {});
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareText + " " + shareUrl)
-            .then(function () { showToast("공유 링크가 복사되었습니다!"); })
-            .catch(function () { showToast("주소를 복사해 공유해보세요."); });
-        } else {
-          showToast("주소를 복사해 공유해보세요.");
-        }
-      });
+      document.getElementById("shareBtn").addEventListener("click", doShare);
+      document.getElementById("finaleShareCtaBtn").addEventListener("click", doShare);
 
       var nameModal = document.getElementById("nameModal");
       var nameInput = document.getElementById("nameInput");
