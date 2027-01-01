@@ -1,4 +1,4 @@
-const CACHE_NAME = "fireworks-2027-v2";
+const CACHE_NAME = "fireworks-2027-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -15,6 +15,12 @@ self.addEventListener("install", event => {
   self.skipWaiting();
 });
 
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -29,7 +35,12 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || request.method !== "GET") return;
 
-  if (request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".webmanifest")) {
+  const isHtmlOrManifest =
+    request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".webmanifest");
+
+  if (isHtmlOrManifest) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(response => {
@@ -39,12 +50,20 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request))
+    fetch(request)
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });

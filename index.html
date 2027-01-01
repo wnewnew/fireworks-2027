@@ -12,8 +12,8 @@
   <meta property="og:title" content="2027 정미년 롯데월드타워 불꽃쇼" />
   <meta property="og:description" content="내 이름을 넣어 나만의 2027 정미년 붉은 양 불꽃놀이를 쏘고 공유해보세요!" />
   <meta property="og:url" content="https://wnewnew.github.io/fireworks-2027/" />
-  <meta property="og:image" content="https://wnewnew.github.io/fireworks-2027/og-image.jpg?v=20270101_2" />
-  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image" content="https://wnewnew.github.io/fireworks-2027/og-image.png?v=20270101_3" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
@@ -21,12 +21,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="2027 정미년 롯데월드타워 불꽃쇼" />
   <meta name="twitter:description" content="내 이름을 넣어 나만의 2027 정미년 붉은 양 불꽃놀이를 쏘고 공유해보세요!" />
-  <meta name="twitter:image" content="https://wnewnew.github.io/fireworks-2027/og-image.jpg?v=20270101_2" />
+  <meta name="twitter:image" content="https://wnewnew.github.io/fireworks-2027/og-image.png?v=20270101_3" />
 
   <!-- PWA / 아이콘 -->
-  <link rel="manifest" href="./manifest.webmanifest?v=20270101_2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./robot-avatar-192.png?v=20270101_2" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./robot-avatar-512.png?v=20270101_2" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20270101_3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./Ico_192.png?v=20270101_3" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./Icon_512.png?v=20270101_3" />
 
   <style>
     * {
@@ -534,17 +534,11 @@
             var length = sampleRate * 1.5;
             noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
             var data = noiseBuffer.getChannelData(0);
-            for (var i = 0; i < length; i++) {
-              data[i] = Math.random() * 2 - 1;
-            }
+            for (var i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
           }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(function () {});
-          }
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
           return audioCtx;
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
 
       function playLaunchSound() {
@@ -553,24 +547,17 @@
           var now = audioCtx.currentTime;
           var src = audioCtx.createBufferSource();
           src.buffer = noiseBuffer;
-
           var filter = audioCtx.createBiquadFilter();
           filter.type = "bandpass";
           filter.frequency.setValueAtTime(520, now);
           filter.frequency.exponentialRampToValueAtTime(1650, now + 0.35);
           filter.Q.value = 3.2;
-
           var gain = audioCtx.createGain();
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          src.start(now);
-          src.stop(now + 0.45);
+          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          src.start(now); src.stop(now + 0.45);
         } catch (e) {}
       }
 
@@ -579,39 +566,27 @@
         try {
           var now = audioCtx.currentTime;
           var vol = Math.min(1, intensity || 0.75);
-
           var osc = audioCtx.createOscillator();
           var oscGain = audioCtx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(115 + Math.random() * 25, now);
           osc.frequency.exponentialRampToValueAtTime(34, now + 0.32);
-
           oscGain.gain.setValueAtTime(0.28 * vol, now);
           oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-          osc.connect(oscGain);
-          oscGain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.4);
+          osc.connect(oscGain); oscGain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.4);
 
           var src = audioCtx.createBufferSource();
           src.buffer = noiseBuffer;
-
           var filter = audioCtx.createBiquadFilter();
           filter.type = "lowpass";
           filter.frequency.setValueAtTime(1800 + Math.random() * 900, now);
           filter.frequency.exponentialRampToValueAtTime(220, now + 0.75);
-
           var nGain = audioCtx.createGain();
           nGain.gain.setValueAtTime(0.22 * vol, now);
           nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-
-          src.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(audioCtx.destination);
-
-          src.start(now);
-          src.stop(now + 0.9);
+          src.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
+          src.start(now); src.stop(now + 0.9);
         } catch (e) {}
       }
 
@@ -624,19 +599,13 @@
         try {
           var src = audioCtx.createBufferSource();
           src.buffer = noiseBuffer;
-
           var filter = audioCtx.createBiquadFilter();
           filter.type = "highpass";
           filter.frequency.value = 2400 + Math.random() * 1400;
-
           var gain = audioCtx.createGain();
           gain.gain.setValueAtTime(0.055, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(audioCtx.destination);
-
+          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
           src.start(now, Math.random() * 0.6, 0.05);
         } catch (e) {}
       }
@@ -656,45 +625,25 @@
       }
 
       var PALETTES = {
-        rainbow: [
-          [255, 82, 82], [255, 193, 7], [76, 217, 100],
-          [56, 189, 248], [168, 85, 247], [255, 107, 157]
-        ],
-        neon: [
-          [0, 255, 255], [255, 0, 255], [57, 255, 20], [255, 255, 0]
-        ],
-        gold: [
-          [255, 245, 200], [255, 215, 90], [245, 170, 50], [255, 140, 40]
-        ],
-        ocean: [
-          [56, 189, 248], [14, 165, 233], [45, 212, 191], [191, 219, 254]
-        ],
-        blossom: [
-          [255, 182, 193], [255, 105, 180], [251, 113, 133], [255, 241, 242]
-        ]
+        rainbow: [[255, 82, 82], [255, 193, 7], [76, 217, 100], [56, 189, 248], [168, 85, 247], [255, 107, 157]],
+        neon: [[0, 255, 255], [255, 0, 255], [57, 255, 20], [255, 255, 0]],
+        gold: [[255, 245, 200], [255, 215, 90], [245, 170, 50], [255, 140, 40]],
+        ocean: [[56, 189, 248], [14, 165, 233], [45, 212, 191], [191, 219, 254]],
+        blossom: [[255, 182, 193], [255, 105, 180], [251, 113, 133], [255, 241, 242]]
       };
 
-      var SHEEP_COLOR_SET = [
-        [255, 92, 92], [255, 159, 128], [255, 224, 160], [255, 250, 235]
-      ];
+      var SHEEP_COLOR_SET = [[255, 92, 92], [255, 159, 128], [255, 224, 160], [255, 250, 235]];
 
-      function safeGetStorage(key) {
-        try { return window.localStorage.getItem(key); } catch (e) { return null; }
-      }
-
-      function safeSetStorage(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (e) {}
-      }
+      function safeGetStorage(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+      function safeSetStorage(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
 
       function readInitialName() {
         try {
-          var params = new URLSearchParams(window.location.search);
-          var urlName = params.get("name");
+          var urlName = new URLSearchParams(window.location.search).get("name");
           if (urlName && urlName.trim()) return urlName.trim().slice(0, 14);
         } catch (e) {}
         var saved = safeGetStorage("fw_2027_name");
-        if (saved && saved.trim()) return saved.trim().slice(0, 14);
-        return "장혁준";
+        return (saved && saved.trim()) ? saved.trim().slice(0, 14) : "장혁준";
       }
 
       function applyName(name) {
@@ -719,10 +668,8 @@
       }
 
       function resize() {
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.floor(W * dpr);
-        canvas.height = Math.floor(H * dpr);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         initBackground();
       }
@@ -730,22 +677,13 @@
       function initBackground() {
         stars = [];
         for (var i = 0; i < 90; i++) {
-          stars.push({
-            x: Math.random() * W,
-            y: Math.random() * H * 0.72,
-            r: Math.random() * 1.3 + 0.4,
-            a: Math.random() * 0.65 + 0.25,
-            p: Math.random() * Math.PI * 2
-          });
+          stars.push({ x: Math.random() * W, y: Math.random() * H * 0.72, r: Math.random() * 1.3 + 0.4, a: Math.random() * 0.65 + 0.25, p: Math.random() * Math.PI * 2 });
         }
-
         buildings = [];
         var count = Math.max(14, Math.floor(W / 34));
         for (var j = 0; j < count; j++) {
           var bw = (W / count) * (0.75 + Math.random() * 0.65);
-          var bx = (j / count) * W - bw * 0.15;
-          var bh = H * (0.06 + Math.random() * 0.13);
-          buildings.push({ x: bx, w: bw, h: bh });
+          buildings.push({ x: (j / count) * W - bw * 0.15, w: bw, h: H * (0.06 + Math.random() * 0.13) });
         }
       }
 
@@ -764,111 +702,62 @@
       function addSmoke(x, y, color, count) {
         for (var i = 0; i < count; i++) {
           smokes.push({
-            x: x + (Math.random() - 0.5) * 18,
-            y: y + (Math.random() - 0.5) * 18,
-            vx: (Math.random() - 0.5) * 0.35 + wind * 6,
-            vy: -0.25 - Math.random() * 0.35,
-            r: 14 + Math.random() * 20,
-            alpha: 0.14 + Math.random() * 0.08,
-            color: color
+            x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 18,
+            vx: (Math.random() - 0.5) * 0.35 + wind * 6, vy: -0.25 - Math.random() * 0.35,
+            r: 14 + Math.random() * 20, alpha: 0.14 + Math.random() * 0.08, color: color
           });
         }
       }
 
       function spawnParticle(opts) {
         particles.push({
-          x: opts.x, y: opts.y,
-          vx: opts.vx, vy: opts.vy,
-          ax: 0,
-          drag: opts.drag || 0.965,
-          gravity: opts.gravity !== undefined ? opts.gravity : 0.065,
-          color: opts.color,
-          size: opts.size || 2.1,
-          life: 1,
-          decay: opts.decay || 0.015,
-          trail: [],
-          maxTrail: opts.maxTrail || 5,
-          type: opts.type || "normal",
-          splitDone: false,
-          crackle: !!opts.crackle
+          x: opts.x, y: opts.y, vx: opts.vx, vy: opts.vy, ax: 0,
+          drag: opts.drag || 0.965, gravity: opts.gravity !== undefined ? opts.gravity : 0.065,
+          color: opts.color, size: opts.size || 2.1, life: 1, decay: opts.decay || 0.015,
+          trail: [], maxTrail: opts.maxTrail || 5, type: opts.type || "normal",
+          splitDone: false, crackle: !!opts.crackle
         });
       }
 
       function explodeShell(x, y, type, paletteKey) {
         var baseColor = type === "sheep" ? SHEEP_COLOR_SET[0] : pickColor(paletteKey);
-        bumpGlow(baseColor, 0.16);
-        addSmoke(x, y, baseColor, 4);
+        bumpGlow(baseColor, 0.16); addSmoke(x, y, baseColor, 4);
         playExplosionSound(type === "sheep" ? 0.92 : (type === "willow" ? 0.65 : 0.8));
 
         if (type === "chrysanthemum") {
           for (var i = 0; i < 64; i++) {
             var angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.05;
             var speed = 2.6 + Math.random() * 3.1;
-            var c = currentPalette === "rainbow" ? pickColor(paletteKey) : baseColor;
-            spawnParticle({
-              x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-              color: c, size: 2.1 + Math.random() * 1.1, drag: 0.962, gravity: 0.06,
-              decay: 0.011 + Math.random() * 0.008, maxTrail: 7
-            });
+            spawnParticle({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color: currentPalette === "rainbow" ? pickColor(paletteKey) : baseColor, size: 2.1 + Math.random() * 1.1, drag: 0.962, gravity: 0.06, decay: 0.011 + Math.random() * 0.008, maxTrail: 7 });
           }
         } else if (type === "willow") {
           for (var iw = 0; iw < 56; iw++) {
-            var aw = Math.random() * Math.PI * 2;
-            var sw = 1.6 + Math.random() * 2.8;
-            spawnParticle({
-              x: x, y: y, vx: Math.cos(aw) * sw, vy: Math.sin(aw) * sw - 0.6,
-              color: paletteKey === "rainbow" ? pickColor("gold") : baseColor,
-              size: 1.8 + Math.random() * 0.9, drag: 0.955, gravity: 0.088,
-              decay: 0.0075 + Math.random() * 0.004, maxTrail: 10
-            });
+            var aw = Math.random() * Math.PI * 2, sw = 1.6 + Math.random() * 2.8;
+            spawnParticle({ x: x, y: y, vx: Math.cos(aw) * sw, vy: Math.sin(aw) * sw - 0.6, color: paletteKey === "rainbow" ? pickColor("gold") : baseColor, size: 1.8 + Math.random() * 0.9, drag: 0.955, gravity: 0.088, decay: 0.0075 + Math.random() * 0.004, maxTrail: 10 });
           }
         } else if (type === "crackling") {
           for (var ic = 0; ic < 46; ic++) {
-            var ac = Math.random() * Math.PI * 2;
-            var sc = 2.2 + Math.random() * 3.0;
-            spawnParticle({
-              x: x, y: y, vx: Math.cos(ac) * sc, vy: Math.sin(ac) * sc,
-              color: pickColor(paletteKey), size: 2.2, drag: 0.96, gravity: 0.07,
-              decay: 0.018 + Math.random() * 0.008, maxTrail: 5, crackle: true
-            });
+            var ac = Math.random() * Math.PI * 2, sc = 2.2 + Math.random() * 3.0;
+            spawnParticle({ x: x, y: y, vx: Math.cos(ac) * sc, vy: Math.sin(ac) * sc, color: pickColor(paletteKey), size: 2.2, drag: 0.96, gravity: 0.07, decay: 0.018 + Math.random() * 0.008, maxTrail: 5, crackle: true });
           }
         } else if (type === "ring") {
           var tilt = (Math.random() - 0.5) * 0.65;
           for (var ir = 0; ir < 44; ir++) {
-            var ar = (Math.PI * 2 * ir) / 44;
-            var rx = Math.cos(ar) * 4.1;
-            var ry = Math.sin(ar) * 2.1;
-            spawnParticle({
-              x: x, y: y,
-              vx: rx * Math.cos(tilt) - ry * Math.sin(tilt),
-              vy: rx * Math.sin(tilt) + ry * Math.cos(tilt),
-              color: currentPalette === "rainbow" ? PALETTES.rainbow[ir % PALETTES.rainbow.length] : baseColor,
-              size: 2.4, drag: 0.966, gravity: 0.045, decay: 0.012, maxTrail: 5
-            });
+            var ar = (Math.PI * 2 * ir) / 44, rx = Math.cos(ar) * 4.1, ry = Math.sin(ar) * 2.1;
+            spawnParticle({ x: x, y: y, vx: rx * Math.cos(tilt) - ry * Math.sin(tilt), vy: rx * Math.sin(tilt) + ry * Math.cos(tilt), color: currentPalette === "rainbow" ? PALETTES.rainbow[ir % PALETTES.rainbow.length] : baseColor, size: 2.4, drag: 0.966, gravity: 0.045, decay: 0.012, maxTrail: 5 });
           }
         } else if (type === "palm") {
           for (var f = 0; f < 9; f++) {
             var af = (Math.PI * 2 * f) / 9 - Math.PI / 2;
             for (var s = 1; s <= 5; s++) {
               var spd = s * 0.95;
-              spawnParticle({
-                x: x, y: y,
-                vx: Math.cos(af) * spd + (Math.random() - 0.5) * 0.25,
-                vy: Math.sin(af) * spd + (Math.random() - 0.5) * 0.25,
-                color: baseColor, size: 2.6 - s * 0.22, drag: 0.958, gravity: 0.075,
-                decay: 0.011 + Math.random() * 0.005, maxTrail: 8
-              });
+              spawnParticle({ x: x, y: y, vx: Math.cos(af) * spd + (Math.random() - 0.5) * 0.25, vy: Math.sin(af) * spd + (Math.random() - 0.5) * 0.25, color: baseColor, size: 2.6 - s * 0.22, drag: 0.958, gravity: 0.075, decay: 0.011 + Math.random() * 0.005, maxTrail: 8 });
             }
           }
         } else if (type === "crossette") {
           for (var ix = 0; ix < 10; ix++) {
-            var ax = (Math.PI * 2 * ix) / 10 + Math.random() * 0.1;
-            var sx = 3.2 + Math.random() * 1.1;
-            spawnParticle({
-              x: x, y: y, vx: Math.cos(ax) * sx, vy: Math.sin(ax) * sx,
-              color: pickColor(paletteKey), size: 3.0, drag: 0.972, gravity: 0.055,
-              decay: 0.019, maxTrail: 7, type: "crossette"
-            });
+            var ax = (Math.PI * 2 * ix) / 10 + Math.random() * 0.1, sx = 3.2 + Math.random() * 1.1;
+            spawnParticle({ x: x, y: y, vx: Math.cos(ax) * sx, vy: Math.sin(ax) * sx, color: pickColor(paletteKey), size: 3.0, drag: 0.972, gravity: 0.055, decay: 0.019, maxTrail: 7, type: "crossette" });
           }
         } else if (type === "sheep") {
           spawnSheepFirework(x, y);
@@ -876,87 +765,46 @@
       }
 
       function spawnSheepFirework(cx, cy) {
-        var scale = Math.min(W, H) * 0.0022 + 0.55;
-        var pts = [];
-
-        var puffs = [
-          [-26, 2, 16], [-10, -8, 17], [8, -8, 17],
-          [24, 2, 15], [12, 12, 16], [-8, 13, 16], [-22, 12, 13]
-        ];
+        var scale = Math.min(W, H) * 0.0022 + 0.55, pts = [];
+        var puffs = [[-26, 2, 16], [-10, -8, 17], [8, -8, 17], [24, 2, 15], [12, 12, 16], [-8, 13, 16], [-22, 12, 13]];
         puffs.forEach(function (pf) {
           for (var i = 0; i < 8; i++) {
             var a = (Math.PI * 2 * i) / 8;
-            pts.push({
-              x: pf[0] + Math.cos(a) * pf[2],
-              y: pf[1] + Math.sin(a) * pf[2],
-              c: SHEEP_COLOR_SET[i % 2 === 0 ? 3 : 2]
-            });
+            pts.push({ x: pf[0] + Math.cos(a) * pf[2], y: pf[1] + Math.sin(a) * pf[2], c: SHEEP_COLOR_SET[i % 2 === 0 ? 3 : 2] });
           }
         });
-
         for (var h = 0; h < 14; h++) {
           var ha = (Math.PI * 2 * h) / 14;
           pts.push({ x: 38 + Math.cos(ha) * 11, y: -4 + Math.sin(ha) * 12, c: SHEEP_COLOR_SET[0] });
         }
-        pts.push({ x: 30, y: -12, c: SHEEP_COLOR_SET[1] });
-        pts.push({ x: 26, y: -7, c: SHEEP_COLOR_SET[1] });
-        pts.push({ x: 28, y: -3, c: SHEEP_COLOR_SET[1] });
-        pts.push({ x: 42, y: -6, c: [255, 255, 255] });
+        pts.push({ x: 30, y: -12, c: SHEEP_COLOR_SET[1] }, { x: 26, y: -7, c: SHEEP_COLOR_SET[1] }, { x: 28, y: -3, c: SHEEP_COLOR_SET[1] }, { x: 42, y: -6, c: [255, 255, 255] });
         [-16, -5, 8, 19].forEach(function (lx) {
-          pts.push({ x: lx, y: 24, c: SHEEP_COLOR_SET[1] });
-          pts.push({ x: lx, y: 31, c: SHEEP_COLOR_SET[0] });
-          pts.push({ x: lx, y: 37, c: SHEEP_COLOR_SET[2] });
+          pts.push({ x: lx, y: 24, c: SHEEP_COLOR_SET[1] }, { x: lx, y: 31, c: SHEEP_COLOR_SET[0] }, { x: lx, y: 37, c: SHEEP_COLOR_SET[2] });
         });
-
         pts.forEach(function (pt) {
-          spawnParticle({
-            x: cx, y: cy,
-            vx: pt.x * 0.068 * scale + (Math.random() - 0.5) * 0.14,
-            vy: pt.y * 0.068 * scale + (Math.random() - 0.5) * 0.14,
-            color: pt.c, size: 2.35, drag: 0.962, gravity: 0.022,
-            decay: 0.0085 + Math.random() * 0.0025, maxTrail: 4
-          });
+          spawnParticle({ x: cx, y: cy, vx: pt.x * 0.068 * scale + (Math.random() - 0.5) * 0.14, vy: pt.y * 0.068 * scale + (Math.random() - 0.5) * 0.14, color: pt.c, size: 2.35, drag: 0.962, gravity: 0.022, decay: 0.0085 + Math.random() * 0.0025, maxTrail: 4 });
         });
       }
 
       function launchRocket(tx, ty, shellType, paletteKey) {
-        var sx = tx + (Math.random() - 0.5) * 80;
-        var sy = H - 20;
-        var dx = tx - sx;
-        var dy = ty - sy;
-        var dist = Math.hypot(dx, dy);
+        var sx = tx + (Math.random() - 0.5) * 80, sy = H - 20;
+        var dx = tx - sx, dy = ty - sy, dist = Math.hypot(dx, dy);
         var speed = Math.max(8, Math.min(13.5, dist / 28));
-        rockets.push({
-          x: sx, y: sy, tx: tx, ty: ty,
-          vx: (dx / dist) * speed, vy: (dy / dist) * speed,
-          shellType: shellType || currentShell,
-          paletteKey: paletteKey || currentPalette,
-          color: pickColor(paletteKey || currentPalette)
-        });
+        rockets.push({ x: sx, y: sy, tx: tx, ty: ty, vx: (dx / dist) * speed, vy: (dy / dist) * speed, shellType: shellType || currentShell, paletteKey: paletteKey || currentPalette, color: pickColor(paletteKey || currentPalette) });
         playLaunchSound();
       }
 
       function fireTowerFeather(tierRatio) {
-        var topY = H * 0.18;
-        var baseY = H * 0.9;
-        var y = baseY - (baseY - topY) * tierRatio;
-        var halfW = Math.min(W * 0.11, 56) * (1 - tierRatio * 0.68);
-        var cx = W * 0.5;
+        var topY = H * 0.18, baseY = H * 0.9, y = baseY - (baseY - topY) * tierRatio;
+        var halfW = Math.min(W * 0.11, 56) * (1 - tierRatio * 0.68), cx = W * 0.5;
         var col = pickColor(currentPalette);
-        bumpGlow(col, 0.08);
-        playExplosionSound(0.4);
-
+        bumpGlow(col, 0.08); playExplosionSound(0.4);
         [-1, 1].forEach(function (side) {
           var ox = cx + side * halfW;
           for (var i = 0; i < 16; i++) {
             var spd = 2.6 + Math.random() * 3.8;
             var ang = side === 1 ? (-0.55 + Math.random() * 0.7) : (Math.PI - 0.15 + Math.random() * 0.7);
-            spawnParticle({
-              x: ox, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-              color: currentPalette === "rainbow" ? pickColor(currentPalette) : col,
-              size: 1.9 + Math.random() * 0.9, drag: 0.955, gravity: 0.075,
-              decay: 0.015 + Math.random() * 0.008, maxTrail: 6
-            });
+            spawnParticle({ x: ox, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color: currentPalette === "rainbow" ? pickColor(currentPalette) : col, size: 1.9 + Math.random() * 0.9, drag: 0.955, gravity: 0.075, decay: 0.015 + Math.random() * 0.008, maxTrail: 6 });
           }
         });
       }
@@ -981,133 +829,62 @@
         if (navigator.share) {
           navigator.share({ title: "2027 정미년 롯데월드타워 불꽃쇼", text: shareText, url: shareUrl }).catch(function () {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareText + " " + shareUrl)
-            .then(function () { showToast("공유 링크가 복사되었습니다!"); })
-            .catch(function () { showToast("주소를 복사해 공유해보세요."); });
-        } else {
-          showToast("주소를 복사해 공유해보세요.");
-        }
+          navigator.clipboard.writeText(shareText + " " + shareUrl).then(function () { showToast("공유 링크가 복사되었습니다!"); }).catch(function () { showToast("주소를 복사해 공유해보세요."); });
+        } else { showToast("주소를 복사해 공유해보세요."); }
       }
 
       function triggerFinale() {
         if (finaleOverlay) finaleOverlay.classList.remove("show");
         if (finaleHideTimer) clearTimeout(finaleHideTimer);
-
-        [0.22, 0.38, 0.55, 0.72, 0.88].forEach(function (t, idx) {
-          setTimeout(function () { fireTowerFeather(t); }, idx * 110);
-        });
-
-        setTimeout(function () {
-          explodeShell(W * 0.22, H * 0.28, "chrysanthemum", "rainbow");
-          explodeShell(W * 0.78, H * 0.28, "ring", "neon");
-          explodeShell(W * 0.50, H * 0.16, "willow", "gold");
-        }, 550);
-
-        setTimeout(function () {
-          explodeShell(W * 0.32, H * 0.20, "palm", "ocean");
-          explodeShell(W * 0.68, H * 0.20, "crackling", "blossom");
-          explodeShell(W * 0.50, H * 0.26, "sheep", "rainbow");
-        }, 1250);
-
-        setTimeout(function () {
-          fireTowerFeather(0.45);
-          fireTowerFeather(0.75);
-          explodeShell(W * 0.25, H * 0.24, "crossette", "gold");
-          explodeShell(W * 0.75, H * 0.24, "crossette", "rainbow");
-          explodeShell(W * 0.50, H * 0.18, "chrysanthemum", "gold");
-        }, 2050);
-
+        [0.22, 0.38, 0.55, 0.72, 0.88].forEach(function (t, idx) { setTimeout(function () { fireTowerFeather(t); }, idx * 110); });
+        setTimeout(function () { explodeShell(W * 0.22, H * 0.28, "chrysanthemum", "rainbow"); explodeShell(W * 0.78, H * 0.28, "ring", "neon"); explodeShell(W * 0.50, H * 0.16, "willow", "gold"); }, 550);
+        setTimeout(function () { explodeShell(W * 0.32, H * 0.20, "palm", "ocean"); explodeShell(W * 0.68, H * 0.20, "crackling", "blossom"); explodeShell(W * 0.50, H * 0.26, "sheep", "rainbow"); }, 1250);
+        setTimeout(function () { fireTowerFeather(0.45); fireTowerFeather(0.75); explodeShell(W * 0.25, H * 0.24, "crossette", "gold"); explodeShell(W * 0.75, H * 0.24, "crossette", "rainbow"); explodeShell(W * 0.50, H * 0.18, "chrysanthemum", "gold"); }, 2050);
         setTimeout(function () { showFinaleGreeting(); }, 3100);
       }
 
       function drawSkyAndStars(time) {
         var grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, "#050712");
-        grad.addColorStop(0.55, "#0b1124");
-        grad.addColorStop(1, "#111827");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
+        grad.addColorStop(0, "#050712"); grad.addColorStop(0.55, "#0b1124"); grad.addColorStop(1, "#111827");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
         if (skyGlow.alpha > 0.005) {
           var rg = ctx.createRadialGradient(W * 0.5, H * 0.35, 20, W * 0.5, H * 0.4, Math.max(W, H) * 0.65);
           rg.addColorStop(0, "rgba(" + Math.round(skyGlow.r) + "," + Math.round(skyGlow.g) + "," + Math.round(skyGlow.b) + "," + skyGlow.alpha.toFixed(3) + ")");
           rg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = rg;
-          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
         }
-
         for (var i = 0; i < stars.length; i++) {
-          var s = stars[i];
-          var tw = 0.7 + Math.sin(time * 0.002 + s.p) * 0.3;
+          var s = stars[i], tw = 0.7 + Math.sin(time * 0.002 + s.p) * 0.3;
           ctx.fillStyle = "rgba(255,255,255," + (s.a * tw).toFixed(2) + ")";
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       function drawCityAndTower() {
         ctx.fillStyle = "#080c17";
-        for (var i = 0; i < buildings.length; i++) {
-          var b = buildings[i];
-          ctx.fillRect(b.x, H - b.h, b.w, b.h);
-        }
-
-        var cx = W * 0.5;
-        var baseY = H;
-        var topY = H * 0.17;
-        var baseHalfW = Math.min(W * 0.115, 58);
-        var topHalfW = baseHalfW * 0.23;
-
+        for (var i = 0; i < buildings.length; i++) { var b = buildings[i]; ctx.fillRect(b.x, H - b.h, b.w, b.h); }
+        var cx = W * 0.5, baseY = H, topY = H * 0.17, baseHalfW = Math.min(W * 0.115, 58), topHalfW = baseHalfW * 0.23;
         var towerGrad = ctx.createLinearGradient(cx - baseHalfW, topY, cx + baseHalfW, baseY);
-        towerGrad.addColorStop(0, "rgba(30, 41, 59, 0.96)");
-        towerGrad.addColorStop(0.5, "rgba(15, 23, 42, 0.98)");
-        towerGrad.addColorStop(1, "rgba(9, 14, 26, 0.99)");
-
-        ctx.beginPath();
-        ctx.moveTo(cx - baseHalfW, baseY);
-        ctx.lineTo(cx - topHalfW, topY + 14);
-        ctx.lineTo(cx - topHalfW * 0.35, topY);
-        ctx.lineTo(cx + topHalfW * 0.35, topY);
-        ctx.lineTo(cx + topHalfW, topY + 14);
-        ctx.lineTo(cx + baseHalfW, baseY);
-        ctx.closePath();
-        ctx.fillStyle = towerGrad;
-        ctx.fill();
-
+        towerGrad.addColorStop(0, "rgba(30, 41, 59, 0.96)"); towerGrad.addColorStop(0.5, "rgba(15, 23, 42, 0.98)"); towerGrad.addColorStop(1, "rgba(9, 14, 26, 0.99)");
+        ctx.beginPath(); ctx.moveTo(cx - baseHalfW, baseY); ctx.lineTo(cx - topHalfW, topY + 14); ctx.lineTo(cx - topHalfW * 0.35, topY); ctx.lineTo(cx + topHalfW * 0.35, topY); ctx.lineTo(cx + topHalfW, topY + 14); ctx.lineTo(cx + baseHalfW, baseY); ctx.closePath();
+        ctx.fillStyle = towerGrad; ctx.fill();
         ctx.strokeStyle = "rgba(" + Math.round(skyGlow.r) + "," + Math.round(skyGlow.g) + "," + Math.round(skyGlow.b) + "," + (0.14 + skyGlow.alpha * 0.7).toFixed(2) + ")";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(254, 243, 199, 0.18)";
-        for (var r = 0; r < 22; r++) {
-          var ratio = r / 22;
-          var wy = baseY - (baseY - (topY + 24)) * ratio;
-          var hw = baseHalfW * (1 - ratio * 0.74);
-          if (r % 2 === 0) ctx.fillRect(cx - hw * 0.45, wy, hw * 0.9, 1.5);
-        }
+        ctx.lineWidth = 1.4; ctx.stroke();
       }
 
       function updateAndDraw(time) {
         drawSkyAndStars(time);
-
         for (var s = smokes.length - 1; s >= 0; s--) {
-          var sm = smokes[s];
-          sm.x += sm.vx; sm.y += sm.vy; sm.r += 0.35; sm.alpha -= 0.0022;
+          var sm = smokes[s]; sm.x += sm.vx; sm.y += sm.vy; sm.r += 0.35; sm.alpha -= 0.0022;
           if (sm.alpha <= 0) { smokes.splice(s, 1); continue; }
           ctx.fillStyle = "rgba(" + sm.color[0] + "," + sm.color[1] + "," + sm.color[2] + "," + sm.alpha.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
         }
-
         drawCityAndTower();
-
         if (autoLoop) {
           sequenceTimer += 1;
           if (sequenceTimer > 78) {
-            sequenceTimer = 0;
-            sequenceStep = (sequenceStep + 1) % 6;
+            sequenceTimer = 0; sequenceStep = (sequenceStep + 1) % 6;
             if (sequenceStep === 0) { fireTowerFeather(0.28); fireTowerFeather(0.56); }
             else if (sequenceStep === 1) { launchRocket(W * (0.22 + Math.random() * 0.56), H * (0.2 + Math.random() * 0.22), "chrysanthemum", currentPalette); }
             else if (sequenceStep === 2) { fireTowerFeather(0.45); fireTowerFeather(0.76); }
@@ -1116,198 +893,62 @@
             else { launchRocket(W * (0.25 + Math.random() * 0.5), H * 0.22, "crossette", currentPalette); }
           }
         }
-
         skyGlow.alpha *= 0.94;
-
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (var i = rockets.length - 1; i >= 0; i--) {
-          var rk = rockets[i];
-          rk.x += rk.vx; rk.y += rk.vy;
-          ctx.fillStyle = "rgba(255,245,210,0.95)";
-          ctx.beginPath();
-          ctx.arc(rk.x, rk.y, 2.3, 0, Math.PI * 2);
-          ctx.fill();
-          if (Math.hypot(rk.tx - rk.x, rk.ty - rk.y) < 16 || rk.vy >= 0) {
-            explodeShell(rk.x, rk.y, rk.shellType, rk.paletteKey);
-            rockets.splice(i, 1);
-          }
+          var rk = rockets[i]; rk.x += rk.vx; rk.y += rk.vy;
+          ctx.fillStyle = "rgba(255,245,210,0.95)"; ctx.beginPath(); ctx.arc(rk.x, rk.y, 2.3, 0, Math.PI * 2); ctx.fill();
+          if (Math.hypot(rk.tx - rk.x, rk.ty - rk.y) < 16 || rk.vy >= 0) { explodeShell(rk.x, rk.y, rk.shellType, rk.paletteKey); rockets.splice(i, 1); }
         }
-
         for (var j = particles.length - 1; j >= 0; j--) {
-          var p = particles[j];
-          p.trail.push({ x: p.x, y: p.y });
-          if (p.trail.length > p.maxTrail) p.trail.shift();
-
-          p.vx = p.vx * p.drag + wind;
-          p.vy = p.vy * p.drag + p.gravity;
-          p.x += p.vx; p.y += p.vy; p.life -= p.decay;
-
+          var p = particles[j]; p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > p.maxTrail) p.trail.shift();
+          p.vx = p.vx * p.drag + wind; p.vy = p.vy * p.drag + p.gravity; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
           if (p.type === "crossette" && !p.splitDone && p.life < 0.55) {
-            p.splitDone = true;
-            playCrackleSound();
-            for (var k = 0; k < 4; k++) {
-              var ka = (Math.PI / 2) * k + Math.PI / 4;
-              spawnParticle({
-                x: p.x, y: p.y, vx: Math.cos(ka) * 2.1, vy: Math.sin(ka) * 2.1,
-                color: p.color, size: 1.9, drag: 0.96, gravity: 0.06, decay: 0.022, maxTrail: 5
-              });
-            }
+            p.splitDone = true; playCrackleSound();
+            for (var k = 0; k < 4; k++) { var ka = (Math.PI / 2) * k + Math.PI / 4; spawnParticle({ x: p.x, y: p.y, vx: Math.cos(ka) * 2.1, vy: Math.sin(ka) * 2.1, color: p.color, size: 1.9, drag: 0.96, gravity: 0.06, decay: 0.022, maxTrail: 5 }); }
           }
-
           if (p.life <= 0) {
             if (p.crackle && Math.random() < 0.45) {
               playCrackleSound();
-              for (var m = 0; m < 4; m++) {
-                var ma = Math.random() * Math.PI * 2;
-                spawnParticle({
-                  x: p.x, y: p.y,
-                  vx: Math.cos(ma) * (0.9 + Math.random() * 1.4),
-                  vy: Math.sin(ma) * (0.9 + Math.random() * 1.4),
-                  color: [255, 240, 200], size: 1.3, drag: 0.94, gravity: 0.05, decay: 0.045, maxTrail: 2
-                });
-              }
+              for (var m = 0; m < 4; m++) { var ma = Math.random() * Math.PI * 2; spawnParticle({ x: p.x, y: p.y, vx: Math.cos(ma) * (0.9 + Math.random() * 1.4), vy: Math.sin(ma) * (0.9 + Math.random() * 1.4), color: [255, 240, 200], size: 1.3, drag: 0.94, gravity: 0.05, decay: 0.045, maxTrail: 2 }); }
             }
-            particles.splice(j, 1);
-            continue;
+            particles.splice(j, 1); continue;
           }
-
           if (p.trail.length > 1) {
-            ctx.beginPath();
-            ctx.moveTo(p.trail[0].x, p.trail[0].y);
+            ctx.beginPath(); ctx.moveTo(p.trail[0].x, p.trail[0].y);
             for (var t = 1; t < p.trail.length; t++) ctx.lineTo(p.trail[t].x, p.trail[t].y);
             ctx.strokeStyle = "rgba(" + p.color[0] + "," + p.color[1] + "," + p.color[2] + "," + (p.life * 0.55).toFixed(3) + ")";
-            ctx.lineWidth = Math.max(1, p.size * 0.85);
-            ctx.stroke();
+            ctx.lineWidth = Math.max(1, p.size * 0.85); ctx.stroke();
           }
-
-          var hot = Math.min(1, p.life * 1.2);
           ctx.fillStyle = "rgba(" + p.color[0] + "," + p.color[1] + "," + p.color[2] + "," + p.life.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (hot > 0.45) {
-            ctx.fillStyle = "rgba(255,255,240," + ((hot - 0.3) * 0.9).toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 0.68, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2); ctx.fill();
         }
-
-        ctx.restore();
-        requestAnimationFrame(updateAndDraw);
+        ctx.restore(); requestAnimationFrame(updateAndDraw);
       }
 
-      window.addEventListener("pointerdown", function () {
-        if (soundEnabled) initAudio();
-        if (bgmEnabled) startBgm();
-      }, { once: true });
-
+      window.addEventListener("pointerdown", function () { if (soundEnabled) initAudio(); if (bgmEnabled) startBgm(); }, { once: true });
       window.addEventListener("resize", resize);
-
-      canvas.addEventListener("pointerdown", function (e) {
-        if (soundEnabled) initAudio();
-        var rect = canvas.getBoundingClientRect();
-        explodeShell(e.clientX - rect.left, e.clientY - rect.top, currentShell, currentPalette);
-      });
-
-      document.querySelectorAll("#paletteRow .chip-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll("#paletteRow .chip-btn").forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          currentPalette = btn.getAttribute("data-palette");
-        });
-      });
-
-      document.querySelectorAll("#shellRow .chip-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          if (soundEnabled) initAudio();
-          document.querySelectorAll("#shellRow .chip-btn").forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          currentShell = btn.getAttribute("data-shell");
-          explodeShell(W * 0.5, H * 0.28, currentShell, currentPalette);
-        });
-      });
-
-      document.getElementById("bgmBtn").addEventListener("click", function () {
-        bgmEnabled = !bgmEnabled;
-        this.classList.toggle("bgm-on", bgmEnabled);
-        this.textContent = bgmEnabled ? "노래 ON" : "노래 OFF";
-        if (bgmEnabled) { startBgm(); showToast("happynewyear.mp3가 재생됩니다!"); }
-        else { stopBgm(); showToast("축제 노래가 꺼졌습니다."); }
-      });
-
-      document.getElementById("soundBtn").addEventListener("click", function () {
-        soundEnabled = !soundEnabled;
-        this.classList.toggle("sound-on", soundEnabled);
-        this.textContent = soundEnabled ? "소리 ON" : "소리 OFF";
-        if (soundEnabled) {
-          initAudio();
-          if (bgmEnabled) startBgm();
-          playExplosionSound(0.45);
-          showToast("폭죽 소리가 켜졌습니다!");
-        } else {
-          showToast("폭죽 소리가 꺼졌습니다.");
-        }
-      });
-
-      document.getElementById("replayBtn").addEventListener("click", function () {
-        if (soundEnabled) initAudio();
-        particles = []; rockets = []; smokes = [];
-        sequenceTimer = 0; sequenceStep = 0;
-        triggerFinale();
-      });
-
-      document.getElementById("autoBtn").addEventListener("click", function () {
-        autoLoop = !autoLoop;
-        this.classList.toggle("on", autoLoop);
-        this.textContent = autoLoop ? "자동 ON" : "자동 OFF";
-      });
-
-      document.getElementById("finaleBtn").addEventListener("click", function () {
-        if (soundEnabled) initAudio();
-        triggerFinale();
-      });
-
+      canvas.addEventListener("pointerdown", function (e) { if (soundEnabled) initAudio(); var rect = canvas.getBoundingClientRect(); explodeShell(e.clientX - rect.left, e.clientY - rect.top, currentShell, currentPalette); });
+      document.querySelectorAll("#paletteRow .chip-btn").forEach(function (btn) { btn.addEventListener("click", function () { document.querySelectorAll("#paletteRow .chip-btn").forEach(function (b) { b.classList.remove("active"); }); btn.classList.add("active"); currentPalette = btn.getAttribute("data-palette"); }); });
+      document.querySelectorAll("#shellRow .chip-btn").forEach(function (btn) { btn.addEventListener("click", function () { if (soundEnabled) initAudio(); document.querySelectorAll("#shellRow .chip-btn").forEach(function (b) { b.classList.remove("active"); }); btn.classList.add("active"); currentShell = btn.getAttribute("data-shell"); explodeShell(W * 0.5, H * 0.28, currentShell, currentPalette); }); });
+      document.getElementById("bgmBtn").addEventListener("click", function () { bgmEnabled = !bgmEnabled; this.classList.toggle("bgm-on", bgmEnabled); this.textContent = bgmEnabled ? "노래 ON" : "노래 OFF"; if (bgmEnabled) { startBgm(); showToast("happynewyear.mp3가 재생됩니다!"); } else { stopBgm(); showToast("축제 노래가 꺼졌습니다."); } });
+      document.getElementById("soundBtn").addEventListener("click", function () { soundEnabled = !soundEnabled; this.classList.toggle("sound-on", soundEnabled); this.textContent = soundEnabled ? "소리 ON" : "소리 OFF"; if (soundEnabled) { initAudio(); if (bgmEnabled) startBgm(); playExplosionSound(0.45); showToast("폭죽 소리가 켜졌습니다!"); } else { showToast("폭죽 소리가 꺼졌습니다."); } });
+      document.getElementById("replayBtn").addEventListener("click", function () { if (soundEnabled) initAudio(); particles = []; rockets = []; smokes = []; sequenceTimer = 0; sequenceStep = 0; triggerFinale(); });
+      document.getElementById("autoBtn").addEventListener("click", function () { autoLoop = !autoLoop; this.classList.toggle("on", autoLoop); this.textContent = autoLoop ? "자동 ON" : "자동 OFF"; });
+      document.getElementById("finaleBtn").addEventListener("click", function () { if (soundEnabled) initAudio(); triggerFinale(); });
       document.getElementById("shareBtn").addEventListener("click", doShare);
       document.getElementById("finaleShareCtaBtn").addEventListener("click", doShare);
 
-      var nameModal = document.getElementById("nameModal");
-      var nameInput = document.getElementById("nameInput");
-
-      document.getElementById("nameBadgeBtn").addEventListener("click", function () {
-        nameInput.value = currentName;
-        nameModal.classList.add("open");
-        setTimeout(function () { nameInput.focus(); }, 60);
-      });
-
-      document.getElementById("modalCancelBtn").addEventListener("click", function () {
-        nameModal.classList.remove("open");
-      });
-
-      document.getElementById("modalSaveBtn").addEventListener("click", function () {
-        applyName(nameInput.value);
-        nameModal.classList.remove("open");
-        showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!");
-      });
-
-      nameInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          applyName(nameInput.value);
-          nameModal.classList.remove("open");
-          showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!");
-        }
-      });
-
-      nameModal.addEventListener("click", function (e) {
-        if (e.target === nameModal) nameModal.classList.remove("open");
-      });
+      var nameModal = document.getElementById("nameModal"), nameInput = document.getElementById("nameInput");
+      document.getElementById("nameBadgeBtn").addEventListener("click", function () { nameInput.value = currentName; nameModal.classList.add("open"); setTimeout(function () { nameInput.focus(); }, 60); });
+      document.getElementById("modalCancelBtn").addEventListener("click", function () { nameModal.classList.remove("open"); });
+      document.getElementById("modalSaveBtn").addEventListener("click", function () { applyName(nameInput.value); nameModal.classList.remove("open"); showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!"); });
+      nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { applyName(nameInput.value); nameModal.classList.remove("open"); showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!"); } });
+      nameModal.addEventListener("click", function (e) { if (e.target === nameModal) nameModal.classList.remove("open"); });
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=20270101_2", { updateViaCache: "none" }).catch(function () {});
+          navigator.serviceWorker.register("./sw.js?v=20270101_3", { updateViaCache: "none" }).catch(function () {});
         });
       }
 
@@ -1319,8 +960,3 @@
   </script>
 </body>
 </html>
-```[cite: 45, 46, 51, 53]
-
-### 반영 체크
-* 저장소 루트에 `og-image.jpg`(1200×630), `robot-avatar-192.png`, `robot-avatar-512.png`, `manifest.webmanifest`, `sw.js`, `happynewyear.mp3`가 함께 있어야 합니다[cite: 45, 46, 47, 48, 51, 53].
-* 배포 후 카카오톡 공유 디버거에서 `[https://wnewnew.github.io/fireworks-2027/](https://wnewnew.github.io/fireworks-2027/)` 캐시를 초기화한 뒤 새 메시지에서 미리보기를 확인해 주세요[cite: 45, 53].
