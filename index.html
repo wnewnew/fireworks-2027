@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a14" />
+  <title>2027 정미년 롯데월드타워 불꽃쇼</title>
+
+  <!-- Open Graph / SNS 공유 미리보기 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 정미년 롯데월드타워 불꽃쇼" />
+  <meta property="og:description" content="내 이름을 넣어 나만의 2027 정미년 붉은 양 불꽃놀이를 쏘고 공유해보세요!" />
+  <meta property="og:url" content="https://wnewnew.github.io/fireworks-2027/" />
+  <meta property="og:image" content="https://wnewnew.github.io/fireworks-2027/thumbnail.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2027 정미년 롯데월드타워 불꽃쇼" />
+  <meta name="twitter:description" content="내 이름을 넣어 나만의 2027 정미년 붉은 양 불꽃놀이를 쏘고 공유해보세요!" />
+  <meta name="twitter:image" content="https://wnewnew.github.io/fireworks-2027/thumbnail.jpg" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070a14;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      touch-action: manipulation;
+    }
+
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* 상단 바: 좌측 제목 + 우측 편집 가능 이름 배지 (모바일 겹침 방지) */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: max(14px, env(safe-area-inset-top)) 14px 10px;
+      pointer-events: none;
+    }
+
+    .title-group {
+      max-width: 60%;
+      pointer-events: auto;
+    }
+
+    .title-group h1 {
+      font-size: clamp(16px, 4.2vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+      line-height: 1.2;
+    }
+
+    .title-group p {
+      margin-top: 4px;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: rgba(226, 232, 240, 0.85);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+      line-height: 1.3;
+    }
+
+    .promo-badge {
+      flex-shrink: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .promo-badge:hover, .promo-badge:active {
+      transform: scale(0.97);
+      border-color: rgba(251, 191, 36, 0.75);
+      background: rgba(30, 41, 59, 0.72);
+    }
+
+    .badge-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: clamp(13px, 3.4vw, 16px);
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-edit-icon {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .badge-sub {
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.85);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    /* 하단 컨트롤 영역 */
+    .bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 2px 4px;
+      scrollbar-width: none;
+      pointer-events: auto;
+    }
+
+    .control-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.62);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.16s ease;
+    }
+
+    .chip-btn:hover {
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.92), rgba(245, 158, 11, 0.92));
+      color: #0f172a;
+      border-color: rgba(254, 240, 138, 0.95);
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .action-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border-color: rgba(254, 215, 170, 0.75);
+      color: #ffffff;
+    }
+
+    .action-btn.on {
+      border-color: #38bdf8;
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.45);
+    }
+
+    .creator-credit {
+      margin-top: 1px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(203, 213, 225, 0.65);
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    /* 이름 변경 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-card h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(2, 6, 23, 0.7);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-input:focus {
+      border-color: #fbbf24;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- 상단 바 -->
+  <header class="top-bar">
+    <div class="title-group">
+      <h1>롯데월드타워 불꽃놀이</h1>
+      <p>화면을 터치하면 불꽃이 발사됩니다</p>
+    </div>
+    <button class="promo-badge" id="nameBadgeBtn" type="button" aria-label="이름 변경하기">
+      <div class="badge-name-row">
+        <span id="badgeNameText">장혁준</span>
+        <span class="badge-edit-icon">✎</span>
+      </div>
+      <div class="badge-sub">2027 정미년 불꽃쇼</div>
+    </button>
+  </header>
+
+  <!-- 하단 컨트롤 -->
+  <footer class="bottom-wrap">
+    <div class="control-row" id="paletteRow">
+      <button class="chip-btn active" data-palette="rainbow" type="button">레인보우</button>
+      <button class="chip-btn" data-palette="neon" type="button">네온</button>
+      <button class="chip-btn" data-palette="gold" type="button">골드</button>
+      <button class="chip-btn" data-palette="ocean" type="button">오션</button>
+      <button class="chip-btn" data-palette="blossom" type="button">블로썸</button>
+    </div>
+
+    <div class="control-row" id="shellRow">
+      <button class="chip-btn active" data-shell="chrysanthemum" type="button">국화</button>
+      <button class="chip-btn" data-shell="willow" type="button">버드나무</button>
+      <button class="chip-btn" data-shell="crackling" type="button">크랙클링</button>
+      <button class="chip-btn" data-shell="ring" type="button">링</button>
+      <button class="chip-btn" data-shell="palm" type="button">야자수</button>
+      <button class="chip-btn" data-shell="crossette" type="button">크로세트</button>
+      <button class="chip-btn" data-shell="sheep" type="button">양(2027)</button>
+    </div>
+
+    <div class="control-row">
+      <button class="action-btn" id="replayBtn" type="button">다시 보기</button>
+      <button class="action-btn on" id="autoBtn" type="button">자동 반복 ON</button>
+      <button class="action-btn primary" id="finaleBtn" type="button">피날레 발사</button>
+      <button class="action-btn" id="shareBtn" type="button">공유하기</button>
+    </div>
+
+    <div class="creator-credit">Made by 장혁준</div>
+  </footer>
+
+  <!-- 이름 수정 모달 -->
+  <div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">누구의 불꽃놀이로 꾸밀까요?</h2>
+      <p>입력한 이름은 우측 상단 배지와 공유 링크에 바로 반영됩니다.</p>
+      <input class="modal-input" id="nameInput" type="text" maxlength="14" placeholder="이름 또는 문구 입력 (예: 장혁준)" />
+      <div class="modal-actions">
+        <button class="action-btn" id="modalCancelBtn" type="button">취소</button>
+        <button class="action-btn primary" id="modalSaveBtn" type="button">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var canvas = document.getElementById("canvas");
+      var ctx = canvas.getContext("2d");
+
+      var W = 0;
+      var H = 0;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      var currentPalette = "rainbow";
+      var currentShell = "chrysanthemum";
+      var autoLoop = true;
+      var currentName = "장혁준";
+
+      var particles = [];
+      var rockets = [];
+      var smokes = [];
+      var stars = [];
+      var buildings = [];
+      var skyGlow = { r: 255, g: 190, b: 90, alpha: 0 };
+      var sequenceTimer = 0;
+      var sequenceStep = 0;
+      var wind = 0.015;
+
+      var PALETTES = {
+        rainbow: [
+          [255, 82, 82], [255, 193, 7], [76, 217, 100],
+          [56, 189, 248], [168, 85, 247], [255, 107, 157]
+        ],
+        neon: [
+          [0, 255, 255], [255, 0, 255], [57, 255, 20], [255, 255, 0]
+        ],
+        gold: [
+          [255, 245, 200], [255, 215, 90], [245, 170, 50], [255, 140, 40]
+        ],
+        ocean: [
+          [56, 189, 248], [14, 165, 233], [45, 212, 191], [191, 219, 254]
+        ],
+        blossom: [
+          [255, 182, 193], [255, 105, 180], [251, 113, 133], [255, 241, 242]
+        ]
+      };
+
+      var SHEEP_COLOR_SET = [
+        [255, 92, 92], [255, 159, 128], [255, 224, 160], [255, 250, 235]
+      ];
+
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function readInitialName() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var urlName = params.get("name");
+          if (urlName && urlName.trim()) {
+            return urlName.trim().slice(0, 14);
+          }
+        } catch (e) {}
+        var saved = safeGetStorage("fw_2027_name");
+        if (saved && saved.trim()) {
+          return saved.trim().slice(0, 14);
+        }
+        return "장혁준";
+      }
+
+      function applyName(name) {
+        var clean = (name || "").trim().slice(0, 14) || "장혁준";
+        currentName = clean;
+        document.getElementById("badgeNameText").textContent = clean;
+        safeSetStorage("fw_2027_name", clean);
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set("name", clean);
+          window.history.replaceState({}, "", url.toString());
+        } catch (e) {}
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2300);
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initBackground();
+      }
+
+      function initBackground() {
+        stars = [];
+        for (var i = 0; i < 90; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.72,
+            r: Math.random() * 1.3 + 0.4,
+            a: Math.random() * 0.65 + 0.25,
+            p: Math.random() * Math.PI * 2
+          });
+        }
+
+        buildings = [];
+        var count = Math.max(14, Math.floor(W / 34));
+        for (var j = 0; j < count; j++) {
+          var bw = (W / count) * (0.75 + Math.random() * 0.65);
+          var bx = (j / count) * W - bw * 0.15;
+          var bh = H * (0.06 + Math.random() * 0.13);
+          buildings.push({ x: bx, w: bw, h: bh });
+        }
+      }
+
+      function pickColor(paletteKey) {
+        var arr = PALETTES[paletteKey || currentPalette] || PALETTES.rainbow;
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function bumpGlow(color, amount) {
+        skyGlow.r = skyGlow.r * 0.65 + color[0] * 0.35;
+        skyGlow.g = skyGlow.g * 0.65 + color[1] * 0.35;
+        skyGlow.b = skyGlow.b * 0.65 + color[2] * 0.35;
+        skyGlow.alpha = Math.min(0.42, skyGlow.alpha + amount);
+      }
+
+      function addSmoke(x, y, color, count) {
+        for (var i = 0; i < count; i++) {
+          smokes.push({
+            x: x + (Math.random() - 0.5) * 18,
+            y: y + (Math.random() - 0.5) * 18,
+            vx: (Math.random() - 0.5) * 0.35 + wind * 6,
+            vy: -0.25 - Math.random() * 0.35,
+            r: 14 + Math.random() * 20,
+            alpha: 0.14 + Math.random() * 0.08,
+            color: color
+          });
+        }
+      }
+
+      function spawnParticle(opts) {
+        particles.push({
+          x: opts.x,
+          y: opts.y,
+          vx: opts.vx,
+          vy: opts.vy,
+          ax: 0,
+          drag: opts.drag || 0.965,
+          gravity: opts.gravity !== undefined ? opts.gravity : 0.065,
+          color: opts.color,
+          size: opts.size || 2.1,
+          life: 1,
+          decay: opts.decay || 0.015,
+          trail: [],
+          maxTrail: opts.maxTrail || 5,
+          type: opts.type || "normal",
+          splitDone: false,
+          crackle: !!opts.crackle
+        });
+      }
+
+      function explodeShell(x, y, type, paletteKey) {
+        var baseColor = type === "sheep" ? SHEEP_COLOR_SET[0] : pickColor(paletteKey);
+        bumpGlow(baseColor, 0.16);
+        addSmoke(x, y, baseColor, 4);
+
+        if (type === "chrysanthemum") {
+          var n = 64;
+          for (var i = 0; i < n; i++) {
+            var angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.05;
+            var speed = 2.6 + Math.random() * 3.1;
+            var c = currentPalette === "rainbow" ? pickColor(paletteKey) : baseColor;
+            spawnParticle({
+              x: x, y: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              color: c,
+              size: 2.1 + Math.random() * 1.1,
+              drag: 0.962,
+              gravity: 0.06,
+              decay: 0.011 + Math.random() * 0.008,
+              maxTrail: 7
+            });
+          }
+        } else if (type === "willow") {
+          var nw = 56;
+          for (var iw = 0; iw < nw; iw++) {
+            var aw = Math.random() * Math.PI * 2;
+            var sw = 1.6 + Math.random() * 2.8;
+            spawnParticle({
+              x: x, y: y,
+              vx: Math.cos(aw) * sw,
+              vy: Math.sin(aw) * sw - 0.6,
+              color: paletteKey === "rainbow" ? pickColor("gold") : baseColor,
+              size: 1.8 + Math.random() * 0.9,
+              drag: 0.955,
+              gravity: 0.088,
+              decay: 0.0075 + Math.random() * 0.004,
+              maxTrail: 10
+            });
+          }
+        } else if (type === "crackling") {
+          var nc = 46;
+          for (var ic = 0; ic < nc; ic++) {
+            var ac = Math.random() * Math.PI * 2;
+            var sc = 2.2 + Math.random() * 3.0;
+            spawnParticle({
+              x: x, y: y,
+              vx: Math.cos(ac) * sc,
+              vy: Math.sin(ac) * sc,
+              color: pickColor(paletteKey),
+              size: 2.2,
+              drag: 0.96,
+              gravity: 0.07,
+              decay: 0.018 + Math.random() * 0.008,
+              maxTrail: 5,
+              crackle: true
+            });
+          }
+        } else if (type === "ring") {
+          var nr = 44;
+          var tilt = (Math.random() - 0.5) * 0.65;
+          for (var ir = 0; ir < nr; ir++) {
+            var ar = (Math.PI * 2 * ir) / nr;
+            var rx = Math.cos(ar) * 4.1;
+            var ry = Math.sin(ar) * 2.1;
+            var vx = rx * Math.cos(tilt) - ry * Math.sin(tilt);
+            var vy = rx * Math.sin(tilt) + ry * Math.cos(tilt);
+            spawnParticle({
+              x: x, y: y,
+              vx: vx, vy: vy,
+              color: currentPalette === "rainbow" ? PALETTES.rainbow[ir % PALETTES.rainbow.length] : baseColor,
+              size: 2.4,
+              drag: 0.966,
+              gravity: 0.045,
+              decay: 0.012,
+              maxTrail: 5
+            });
+          }
+        } else if (type === "palm") {
+          var fronds = 9;
+          for (var f = 0; f < fronds; f++) {
+            var af = (Math.PI * 2 * f) / fronds - Math.PI / 2;
+            for (var s = 1; s <= 5; s++) {
+              var spd = s * 0.95;
+              spawnParticle({
+                x: x, y: y,
+                vx: Math.cos(af) * spd + (Math.random() - 0.5) * 0.25,
+                vy: Math.sin(af) * spd + (Math.random() - 0.5) * 0.25,
+                color: baseColor,
+                size: 2.6 - s * 0.22,
+                drag: 0.958,
+                gravity: 0.075,
+                decay: 0.011 + Math.random() * 0.005,
+                maxTrail: 8
+              });
+            }
+          }
+        } else if (type === "crossette") {
+          var nx = 10;
+          for (var ix = 0; ix < nx; ix++) {
+            var ax = (Math.PI * 2 * ix) / nx + Math.random() * 0.1;
+            var sx = 3.2 + Math.random() * 1.1;
+            spawnParticle({
+              x: x, y: y,
+              vx: Math.cos(ax) * sx,
+              vy: Math.sin(ax) * sx,
+              color: pickColor(paletteKey),
+              size: 3.0,
+              drag: 0.972,
+              gravity: 0.055,
+              decay: 0.019,
+              maxTrail: 7,
+              type: "crossette"
+            });
+          }
+        } else if (type === "sheep") {
+          spawnSheepFirework(x, y);
+        }
+      }
+
+      function spawnSheepFirework(cx, cy) {
+        var scale = Math.min(W, H) * 0.0022 + 0.55;
+        var pts = [];
+
+        // 구름 같은 양털 몸통
+        var puffs = [
+          [-26, 2, 16], [-10, -8, 17], [8, -8, 17],
+          [24, 2, 15], [12, 12, 16], [-8, 13, 16], [-22, 12, 13]
+        ];
+        puffs.forEach(function (pf) {
+          for (var i = 0; i < 8; i++) {
+            var a = (Math.PI * 2 * i) / 8;
+            pts.push({
+              x: pf[0] + Math.cos(a) * pf[2],
+              y: pf[1] + Math.sin(a) * pf[2],
+              c: SHEEP_COLOR_SET[i % 2 === 0 ? 3 : 2]
+            });
+          }
+        });
+
+        // 양 머리
+        for (var h = 0; h < 14; h++) {
+          var ha = (Math.PI * 2 * h) / 14;
+          pts.push({
+            x: 38 + Math.cos(ha) * 11,
+            y: -4 + Math.sin(ha) * 12,
+            c: SHEEP_COLOR_SET[0]
+          });
+        }
+        // 처진 귀
+        pts.push({ x: 30, y: -12, c: SHEEP_COLOR_SET[1] });
+        pts.push({ x: 26, y: -7, c: SHEEP_COLOR_SET[1] });
+        pts.push({ x: 28, y: -3, c: SHEEP_COLOR_SET[1] });
+        // 눈
+        pts.push({ x: 42, y: -6, c: [255, 255, 255] });
+        // 짧은 다리 4개
+        [-16, -5, 8, 19].forEach(function (lx) {
+          pts.push({ x: lx, y: 24, c: SHEEP_COLOR_SET[1] });
+          pts.push({ x: lx, y: 31, c: SHEEP_COLOR_SET[0] });
+          pts.push({ x: lx, y: 37, c: SHEEP_COLOR_SET[2] });
+        });
+
+        pts.forEach(function (pt) {
+          spawnParticle({
+            x: cx,
+            y: cy,
+            vx: pt.x * 0.068 * scale + (Math.random() - 0.5) * 0.14,
+            vy: pt.y * 0.068 * scale + (Math.random() - 0.5) * 0.14,
+            color: pt.c,
+            size: 2.35,
+            drag: 0.962,
+            gravity: 0.022,
+            decay: 0.0085 + Math.random() * 0.0025,
+            maxTrail: 4
+          });
+        });
+      }
+
+      function launchRocket(tx, ty, shellType, paletteKey) {
+        var sx = tx + (Math.random() - 0.5) * 80;
+        var sy = H - 20;
+        var dx = tx - sx;
+        var dy = ty - sy;
+        var dist = Math.hypot(dx, dy);
+        var speed = Math.max(8, Math.min(13.5, dist / 28));
+        rockets.push({
+          x: sx, y: sy,
+          tx: tx, ty: ty,
+          vx: (dx / dist) * speed,
+          vy: (dy / dist) * speed,
+          shellType: shellType || currentShell,
+          paletteKey: paletteKey || currentPalette,
+          color: pickColor(paletteKey || currentPalette)
+        });
+      }
+
+      function fireTowerFeather(tierRatio) {
+        var topY = H * 0.18;
+        var baseY = H * 0.9;
+        var y = baseY - (baseY - topY) * tierRatio;
+        var halfW = (Math.min(W * 0.11, 56) * (1 - tierRatio * 0.68));
+        var cx = W * 0.5;
+        var col = pickColor(currentPalette);
+        bumpGlow(col, 0.08);
+
+        [-1, 1].forEach(function (side) {
+          var ox = cx + side * halfW;
+          for (var i = 0; i < 16; i++) {
+            var spd = 2.6 + Math.random() * 3.8;
+            var ang = side === 1 ? (-0.55 + Math.random() * 0.7) : (Math.PI - 0.15 + Math.random() * 0.7);
+            spawnParticle({
+              x: ox, y: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              color: currentPalette === "rainbow" ? pickColor(currentPalette) : col,
+              size: 1.9 + Math.random() * 0.9,
+              drag: 0.955,
+              gravity: 0.075,
+              decay: 0.015 + Math.random() * 0.008,
+              maxTrail: 6
+            });
+          }
+        });
+      }
+
+      function triggerFinale() {
+        var tiers = [0.22, 0.38, 0.55, 0.72, 0.88];
+        tiers.forEach(function (t, idx) {
+          setTimeout(function () {
+            fireTowerFeather(t);
+          }, idx * 90);
+        });
+        setTimeout(function () {
+          explodeShell(W * 0.5, H * 0.15, "chrysanthemum", currentPalette);
+          explodeShell(W * 0.28, H * 0.28, "sheep", currentPalette);
+          explodeShell(W * 0.72, H * 0.28, "willow", currentPalette);
+        }, 280);
+        setTimeout(function () {
+          explodeShell(W * 0.5, H * 0.26, "sheep", currentPalette);
+        }, 620);
+      }
+
+      function drawSkyAndStars(time) {
+        var grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#050712");
+        grad.addColorStop(0.55, "#0b1124");
+        grad.addColorStop(1, "#111827");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (skyGlow.alpha > 0.005) {
+          var rg = ctx.createRadialGradient(W * 0.5, H * 0.35, 20, W * 0.5, H * 0.4, Math.max(W, H) * 0.65);
+          rg.addColorStop(0, "rgba(" + Math.round(skyGlow.r) + "," + Math.round(skyGlow.g) + "," + Math.round(skyGlow.b) + "," + skyGlow.alpha.toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var tw = 0.7 + Math.sin(time * 0.002 + s.p) * 0.3;
+          ctx.fillStyle = "rgba(255,255,255," + (s.a * tw).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawCityAndTower() {
+        // 주변 빌딩 실루엣
+        ctx.fillStyle = "#080c17";
+        for (var i = 0; i < buildings.length; i++) {
+          var b = buildings[i];
+          ctx.fillRect(b.x, H - b.h, b.w, b.h);
+        }
+
+        // 롯데월드타워 실루엣
+        var cx = W * 0.5;
+        var baseY = H;
+        var topY = H * 0.17;
+        var baseHalfW = Math.min(W * 0.115, 58);
+        var topHalfW = baseHalfW * 0.23;
+
+        var towerGrad = ctx.createLinearGradient(cx - baseHalfW, topY, cx + baseHalfW, baseY);
+        towerGrad.addColorStop(0, "rgba(30, 41, 59, 0.96)");
+        towerGrad.addColorStop(0.5, "rgba(15, 23, 42, 0.98)");
+        towerGrad.addColorStop(1, "rgba(9, 14, 26, 0.99)");
+
+        ctx.beginPath();
+        ctx.moveTo(cx - baseHalfW, baseY);
+        ctx.lineTo(cx - topHalfW, topY + 14);
+        ctx.lineTo(cx - topHalfW * 0.35, topY);
+        ctx.lineTo(cx + topHalfW * 0.35, topY);
+        ctx.lineTo(cx + topHalfW, topY + 14);
+        ctx.lineTo(cx + baseHalfW, baseY);
+        ctx.closePath();
+        ctx.fillStyle = towerGrad;
+        ctx.fill();
+
+        // 타워 유리 외곽 반사광
+        ctx.strokeStyle = "rgba(" + Math.round(skyGlow.r) + "," + Math.round(skyGlow.g) + "," + Math.round(skyGlow.b) + "," + (0.14 + skyGlow.alpha * 0.7).toFixed(2) + ")";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 타워 내부 은은한 창문 불빛
+        ctx.fillStyle = "rgba(254, 243, 199, 0.18)";
+        for (var r = 0; r < 22; r++) {
+          var ratio = r / 22;
+          var wy = baseY - (baseY - (topY + 24)) * ratio;
+          var hw = baseHalfW * (1 - ratio * 0.74);
+          if (r % 2 === 0) {
+            ctx.fillRect(cx - hw * 0.45, wy, hw * 0.9, 1.5);
+          }
+        }
+      }
+
+      function updateAndDraw(time) {
+        drawSkyAndStars(time);
+
+        // 연기
+        for (var s = smokes.length - 1; s >= 0; s--) {
+          var sm = smokes[s];
+          sm.x += sm.vx;
+          sm.y += sm.vy;
+          sm.r += 0.35;
+          sm.alpha -= 0.0022;
+          if (sm.alpha <= 0) {
+            smokes.splice(s, 1);
+            continue;
+          }
+          ctx.fillStyle = "rgba(" + sm.color[0] + "," + sm.color[1] + "," + sm.color[2] + "," + sm.alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawCityAndTower();
+
+        // 자동 시퀀스
+        if (autoLoop) {
+          sequenceTimer += 1;
+          if (sequenceTimer > 78) {
+            sequenceTimer = 0;
+            sequenceStep = (sequenceStep + 1) % 6;
+            if (sequenceStep === 0) {
+              fireTowerFeather(0.28);
+              fireTowerFeather(0.56);
+            } else if (sequenceStep === 1) {
+              launchRocket(W * (0.22 + Math.random() * 0.56), H * (0.2 + Math.random() * 0.22), "chrysanthemum", currentPalette);
+            } else if (sequenceStep === 2) {
+              fireTowerFeather(0.45);
+              fireTowerFeather(0.76);
+            } else if (sequenceStep === 3) {
+              launchRocket(W * 0.5, H * 0.25, "sheep", currentPalette);
+            } else if (sequenceStep === 4) {
+              launchRocket(W * 0.28, H * 0.28, "willow", currentPalette);
+              launchRocket(W * 0.72, H * 0.28, "ring", currentPalette);
+            } else {
+              launchRocket(W * (0.25 + Math.random() * 0.5), H * 0.22, "crossette", currentPalette);
+            }
+          }
+        }
+
+        skyGlow.alpha *= 0.94;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // 로켓
+        for (var i = rockets.length - 1; i >= 0; i--) {
+          var rk = rockets[i];
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          ctx.fillStyle = "rgba(255,245,210,0.95)";
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (Math.hypot(rk.tx - rk.x, rk.ty - rk.y) < 16 || rk.vy >= 0) {
+            explodeShell(rk.x, rk.y, rk.shellType, rk.paletteKey);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 불꽃 입자
+        for (var j = particles.length - 1; j >= 0; j--) {
+          var p = particles[j];
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > p.maxTrail) p.trail.shift();
+
+          p.vx = p.vx * p.drag + wind;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+
+          if (p.type === "crossette" && !p.splitDone && p.life < 0.55) {
+            p.splitDone = true;
+            for (var k = 0; k < 4; k++) {
+              var ka = (Math.PI / 2) * k + Math.PI / 4;
+              spawnParticle({
+                x: p.x, y: p.y,
+                vx: Math.cos(ka) * 2.1,
+                vy: Math.sin(ka) * 2.1,
+                color: p.color,
+                size: 1.9,
+                drag: 0.96,
+                gravity: 0.06,
+                decay: 0.022,
+                maxTrail: 5
+              });
+            }
+          }
+
+          if (p.life <= 0) {
+            if (p.crackle && Math.random() < 0.45) {
+              for (var m = 0; m < 4; m++) {
+                var ma = Math.random() * Math.PI * 2;
+                spawnParticle({
+                  x: p.x, y: p.y,
+                  vx: Math.cos(ma) * (0.9 + Math.random() * 1.4),
+                  vy: Math.sin(ma) * (0.9 + Math.random() * 1.4),
+                  color: [255, 240, 200],
+                  size: 1.3,
+                  drag: 0.94,
+                  gravity: 0.05,
+                  decay: 0.045,
+                  maxTrail: 2
+                });
+              }
+            }
+            particles.splice(j, 1);
+            continue;
+          }
+
+          // 꼬리
+          if (p.trail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(p.trail[0].x, p.trail[0].y);
+            for (var t = 1; t < p.trail.length; t++) {
+              ctx.lineTo(p.trail[t].x, p.trail[t].y);
+            }
+            ctx.strokeStyle = "rgba(" + p.color[0] + "," + p.color[1] + "," + p.color[2] + "," + (p.life * 0.55).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(1, p.size * 0.85);
+            ctx.stroke();
+          }
+
+          // 코어(흑체 복사 느낌의 화이트 코어)
+          var hot = Math.min(1, p.life * 1.2);
+          ctx.fillStyle = "rgba(" + p.color[0] + "," + p.color[1] + "," + p.color[2] + "," + p.life.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (hot > 0.45) {
+            ctx.fillStyle = "rgba(255,255,240," + ((hot - 0.3) * 0.9).toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.68, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        requestAnimationFrame(updateAndDraw);
+      }
+
+      // 이벤트 연결
+      window.addEventListener("resize", resize);
+
+      canvas.addEventListener("pointerdown", function (e) {
+        var rect = canvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        explodeShell(x, y, currentShell, currentPalette);
+      });
+
+      document.querySelectorAll("#paletteRow .chip-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#paletteRow .chip-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          currentPalette = btn.getAttribute("data-palette");
+        });
+      });
+
+      document.querySelectorAll("#shellRow .chip-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#shellRow .chip-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          currentShell = btn.getAttribute("data-shell");
+          explodeShell(W * 0.5, H * 0.28, currentShell, currentPalette);
+        });
+      });
+
+      document.getElementById("replayBtn").addEventListener("click", function () {
+        particles = [];
+        rockets = [];
+        smokes = [];
+        sequenceTimer = 0;
+        sequenceStep = 0;
+        triggerFinale();
+      });
+
+      document.getElementById("autoBtn").addEventListener("click", function () {
+        autoLoop = !autoLoop;
+        this.classList.toggle("on", autoLoop);
+        this.textContent = autoLoop ? "자동 반복 ON" : "자동 반복 OFF";
+      });
+
+      document.getElementById("finaleBtn").addEventListener("click", triggerFinale);
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var shareUrl = "https://wnewnew.github.io/fireworks-2027/?name=" + encodeURIComponent(currentName);
+        var shareText = currentName + "님의 2027 정미년 롯데월드타워 불꽃쇼!";
+        if (navigator.share) {
+          navigator.share({
+            title: "2027 정미년 롯데월드타워 불꽃쇼",
+            text: shareText,
+            url: shareUrl
+          }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText + " " + shareUrl)
+            .then(function () { showToast("공유 링크가 복사되었습니다!"); })
+            .catch(function () { showToast("주소를 복사해 공유해보세요."); });
+        } else {
+          showToast("주소를 복사해 공유해보세요.");
+        }
+      });
+
+      // 이름 변경 모달
+      var nameModal = document.getElementById("nameModal");
+      var nameInput = document.getElementById("nameInput");
+
+      document.getElementById("nameBadgeBtn").addEventListener("click", function () {
+        nameInput.value = currentName;
+        nameModal.classList.add("open");
+        setTimeout(function () { nameInput.focus(); }, 60);
+      });
+
+      document.getElementById("modalCancelBtn").addEventListener("click", function () {
+        nameModal.classList.remove("open");
+      });
+
+      document.getElementById("modalSaveBtn").addEventListener("click", function () {
+        applyName(nameInput.value);
+        nameModal.classList.remove("open");
+        showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!");
+      });
+
+      nameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          applyName(nameInput.value);
+          nameModal.classList.remove("open");
+          showToast("이름이 '" + currentName + "'(으)로 변경되었습니다!");
+        }
+      });
+
+      nameModal.addEventListener("click", function (e) {
+        if (e.target === nameModal) nameModal.classList.remove("open");
+      });
+
+      // 초기화 및 첫 불꽃 발사
+      applyName(readInitialName());
+      resize();
+      triggerFinale();
+      requestAnimationFrame(updateAndDraw);
+    })();
+  </script>
+</body>
+</html>

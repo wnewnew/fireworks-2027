@@ -1,0 +1,22 @@
+[2027 정미년 롯데월드타워 불꽃놀이 - GitHub Pages & 인스타 공유 가이드]
+
+1. 파일 업로드 방법
+- GitHub 저장소(https://github.com/wnewnew/fireworks-2027) 접속
+- 상단 [Add file] -> [Upload files] 클릭
+- 함께 생성된 index.html 파일을 드래그하여 업로드
+- 하단 [Commit changes] 버튼 클릭
+
+2. GitHub Pages 활성화 (웹 링크 만들기)
+- 저장소 상단 [Settings] -> 왼쪽 메뉴 [Pages] 이동
+- Build and deployment > Branch 항목을 'main' / '/ (root)'로 선택
+- [Save] 클릭 후 1~2분 대기
+
+3. 완성된 링크 주소
+https://wnewnew.github.io/fireworks-2027/
+
+4. 인스타그램 공유 팁
+- 프로필 편집 -> 링크 추가에 위 주소 입력
+- 스토리: 불꽃놀이 화면 녹화 영상 + [링크] 스티커에 위 주소 입력
+- 카톡/DM 미리보기 썸네일을 띄우고 싶다면 thumbnail.jpg 이미지를 저장소에 함께 업로드하면 자동 반영됩니다.
+
+Made by 장혁준
