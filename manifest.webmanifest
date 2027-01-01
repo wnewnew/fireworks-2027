@@ -1,0 +1,23 @@
+{오후 9:27 2027-01-01오후 9:27 2027-01-01
+  "name": "2027 정미년 롯데월드타워 불꽃쇼",
+  "short_name": "2027 불꽃쇼",
+  "description": "내 이름을 넣어 나만의 2027 정미년 붉은 양 불꽃놀이를 쏘고 공유해보세요!",
+  "start_url": "/fireworks-2027/",
+  "scope": "/fireworks-2027/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070a14",
+  "theme_color": "#070a14",
+  "icons": [
+    {
+      "src": "./Ico_192.png?v=20270101_2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./Icon_512.png?v=20270101_2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
