@@ -1072,21 +1072,44 @@
       }
 
       function triggerFinale() {
+        if (finaleOverlay) finaleOverlay.classList.remove("show");
+        if (finaleHideTimer) clearTimeout(finaleHideTimer);
+
+        // 1단계: 타워 5개 층 깃털 불꽃 순차 발사
         var tiers = [0.22, 0.38, 0.55, 0.72, 0.88];
         tiers.forEach(function (t, idx) {
           setTimeout(function () {
             fireTowerFeather(t);
-          }, idx * 90);
+          }, idx * 110);
         });
+
+        // 2단계: 복합 연화 1차 (국화 + 링 + 크로세트 + 버드나무)
         setTimeout(function () {
-          explodeShell(W * 0.5, H * 0.15, "chrysanthemum", currentPalette);
-          explodeShell(W * 0.28, H * 0.28, "sheep", currentPalette);
-          explodeShell(W * 0.72, H * 0.28, "willow", currentPalette);
-        }, 280);
+          explodeShell(W * 0.22, H * 0.28, "chrysanthemum", "rainbow");
+          explodeShell(W * 0.78, H * 0.28, "ring", "neon");
+          explodeShell(W * 0.50, H * 0.16, "willow", "gold");
+        }, 550);
+
+        // 3단계: 복합 연화 2차 (야자수 + 크랙클링 + 2027 붉은 양)
         setTimeout(function () {
-          explodeShell(W * 0.5, H * 0.26, "sheep", currentPalette);
+          explodeShell(W * 0.32, H * 0.20, "palm", "ocean");
+          explodeShell(W * 0.68, H * 0.20, "crackling", "blossom");
+          explodeShell(W * 0.50, H * 0.26, "sheep", "rainbow");
+        }, 1250);
+
+        // 4단계: 크라운 대폭발 (크로세트 + 버드나무 + 타워 양측 깃털)
+        setTimeout(function () {
+          fireTowerFeather(0.45);
+          fireTowerFeather(0.75);
+          explodeShell(W * 0.25, H * 0.24, "crossette", "gold");
+          explodeShell(W * 0.75, H * 0.24, "crossette", "rainbow");
+          explodeShell(W * 0.50, H * 0.18, "chrysanthemum", "gold");
+        }, 2050);
+
+        // 5단계: 복합 피날레 감상 후 새해 인사 문구 천천히 등장 (약 3.1초 뒤)
+        setTimeout(function () {
           showFinaleGreeting();
-        }, 620);
+        }, 3100);
       }
 
       function drawSkyAndStars(time) {
